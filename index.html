@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Sistema Reproductor | 5to Grado | Escolaris</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --naranja: #db6015;
+    --amarillo: #f7be00;
+    --azul: #244b5a;
+    --azul-claro: #3a7a8f;
+    --rosa: #e8789a;
+    --celeste: #5ab4d6;
+    --verde: #4caf82;
+    --blanco: #ffffff;
+    --gris-claro: #f5f5f0;
+    --texto: #2a2a2a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ── NAVIGATION BAR ── */
+  .nav-bar {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(12px);
+    border-radius: 50px;
+    padding: 10px 20px;
+    z-index: 100;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+
+  .nav-btn {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: var(--naranja);
+    color: white;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+  }
+  .nav-btn:hover { background: var(--amarillo); color: var(--azul); transform: scale(1.1); }
+  .nav-btn:disabled { background: rgba(255,255,255,0.2); color: rgba(255,255,255,0.4); cursor: not-allowed; transform: none; }
+
+  .slide-counter {
+    color: white;
+    font-weight: 700;
+    font-size: 0.9rem;
+    min-width: 60px;
+    text-align: center;
+  }
+
+  .dot-nav {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .dot.active { background: var(--amarillo); width: 20px; border-radius: 4px; }
+
+  /* ── SLIDE CONTAINER ── */
+  .slides-wrapper {
+    width: 95vw;
+    max-width: 1100px;
+    height: 85vh;
+    max-height: 680px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 24px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: translateX(60px);
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .slide.active {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: all;
+  }
+
+  .slide.prev {
+    opacity: 0;
+    transform: translateX(-60px);
+  }
+
+  /* ────────────────────────────────────────────────
+     SLIDE 0 – PORTADA
+  ──────────────────────────────────────────────── */
+  .slide-portada {
+    background: linear-gradient(135deg, var(--azul) 0%, #1a3545 50%, #0d2030 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .slide-portada::before {
+    content: '';
+    position: absolute;
+    top: -100px; right: -100px;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(247,190,0,0.12) 0%, transparent 70%);
+  }
+
+  .slide-portada::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; left: -80px;
+    width: 350px; height: 350px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(219,96,21,0.15) 0%, transparent 70%);
+  }
+
+  .logo-badge {
+    background: var(--naranja);
+    color: white;
+    padding: 6px 20px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    position: relative; z-index: 2;
+  }
+
+  .portada-titulo {
+    font-family: 'Baloo 2', cursive;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 800;
+    color: white;
+    line-height: 1.1;
+    margin-bottom: 12px;
+    position: relative; z-index: 2;
+  }
+
+  .portada-titulo span {
+    color: var(--amarillo);
+    display: block;
+  }
+
+  .portada-subtitulo {
+    color: rgba(255,255,255,0.7);
+    font-size: clamp(1rem, 2.5vw, 1.3rem);
+    margin-bottom: 30px;
+    position: relative; z-index: 2;
+  }
+
+  .icons-row {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    font-size: 3.5rem;
+    margin-bottom: 30px;
+    position: relative; z-index: 2;
+  }
+
+  .grado-chip {
+    display: flex;
+    gap: 12px;
+    position: relative; z-index: 2;
+  }
+
+  .chip {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+    padding: 8px 20px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  /* ────────────────────────────────────────────────
+     SLIDE – OBJETIVOS
+  ──────────────────────────────────────────────── */
+  .slide-objetivos {
+    background: var(--gris-claro);
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .slide-header {
+    padding: 28px 40px 20px;
+    background: var(--azul);
+    color: white;
+  }
+
+  .slide-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--amarillo);
+    margin-bottom: 6px;
+  }
+
+  .slide-title {
+    font-family: 'Baloo 2', cursive;
+    font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .slide-content {
+    padding: 28px 40px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow-y: auto;
+  }
+
+  .objetivo-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    background: white;
+    border-radius: 16px;
+    padding: 18px 22px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    border-left: 5px solid var(--naranja);
+    animation: slideIn 0.5s ease forwards;
+    opacity: 0;
+  }
+
+  .objetivo-card:nth-child(1) { animation-delay: 0.1s; border-color: var(--naranja); }
+  .objetivo-card:nth-child(2) { animation-delay: 0.2s; border-color: var(--amarillo); }
+  .objetivo-card:nth-child(3) { animation-delay: 0.3s; border-color: var(--celeste); }
+  .objetivo-card:nth-child(4) { animation-delay: 0.4s; border-color: var(--verde); }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-20px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  .obj-icon {
+    font-size: 1.8rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .obj-text strong {
+    display: block;
+    font-weight: 800;
+    color: var(--azul);
+    margin-bottom: 3px;
+    font-size: 1rem;
+  }
+
+  .obj-text p {
+    color: #555;
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+
+  /* ────────────────────────────────────────────────
+     SLIDE – VOCABULARIO
+  ──────────────────────────────────────────────── */
+  .slide-vocab {
+    background: linear-gradient(160deg, #fff9ee 0%, #fff 100%);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .vocab-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    padding: 24px 40px;
+  }
+
+  .vocab-card {
+    background: white;
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 3px 14px rgba(0,0,0,0.08);
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    border-top: 4px solid var(--naranja);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .vocab-card:nth-child(2n) { border-color: var(--celeste); }
+  .vocab-card:nth-child(3n) { border-color: var(--amarillo); }
+  .vocab-card:nth-child(4n) { border-color: var(--verde); }
+
+  .vocab-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+
+  .vocab-emoji { font-size: 1.8rem; margin-bottom: 8px; }
+  .vocab-word {
+    font-weight: 800;
+    color: var(--azul);
+    font-size: 0.95rem;
+    margin-bottom: 4px;
+  }
+  .vocab-def {
+    font-size: 0.78rem;
+    color: #666;
+    line-height: 1.3;
+  }
+
+  /* ────────────────────────────────────────────────
+     SLIDE – FEMENINO
+  ──────────────────────────────────────────────── */
+  .slide-femenino {
+    background: linear-gradient(135deg, #fff0f5 0%, #fce4ec 30%, #fff 100%);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .slide-femenino .slide-header {
+    background: linear-gradient(90deg, #c2185b, var(--rosa));
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  .col-diagram {
+    padding: 24px 20px 24px 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .col-info {
+    padding: 24px 40px 24px 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  /* SVG Diagrama Femenino */
+  .diagram-container {
+    width: 100%;
+    max-width: 280px;
+  }
+
+  .organ-info-card {
+    background: white;
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-left: 4px solid var(--rosa);
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+
+  .organ-info-card:hover { transform: translateX(4px); background: #fff0f5; }
+
+  .organ-number {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: var(--rosa);
+    color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+
+  .organ-name {
+    font-weight: 800;
+    color: var(--azul);
+    font-size: 0.9rem;
+  }
+
+  .organ-desc {
+    font-size: 0.78rem;
+    color: #666;
+    line-height: 1.3;
+    margin-top: 2px;
+  }
+
+  /* ────────────────────────────────────────────────
+     SLIDE – MASCULINO
+  ──────────────────────────────────────────────── */
+  .slide-masculino {
+    background: linear-gradient(135deg, #e8f4fd 0%, #bbdefb 30%, #fff 100%);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .slide-masculino .slide-header {
+    background: linear-gradient(90deg, #1565c0, var(--celeste));
+  }
+
+  .organ-info-card.masc {
+    border-left-color: var(--celeste);
+  }
+
+  .organ-info-card.masc:hover { background: #e8f4fd; }
+
+  .organ-number.masc {
+    background: var(--celeste);
+  }
+
+  /* ────────────────────────────────────────────────
+     SLIDE – PUBERTAD
+  ──────────────────────────────────────────────── */
+  .slide-pubertad {
+    background: linear-gradient(135deg, #f3e5f5 0%, #e8f5e9 100%);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .slide-pubertad .slide-header {
+    background: linear-gradient(90deg, #6a1b9a, #2e7d32);
+  }
+
+  .pubertad-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    padding: 24px 40px;
+    flex: 1;
+  }
+
+  .pubertad-col {
+    background: white;
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    overflow-y: auto;
+  }
+
+  .pubertad-col-title {
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 3px solid;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pubertad-col-title.femenino { color: #c2185b; border-color: var(--rosa); }
+  .pubertad-col-title.masculino { color: #1565c0; border-color: var(--celeste); }
+
+  .cambio-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 0.88rem;
+    color: #444;
+  }
+
+  .cambio-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .cambio-dot.f { background: var(--rosa); }
+  .cambio-dot.m { background: var(--celeste); }
+
+  /* ────────────────────────────────────────────────
+     SLIDE – ACTIVIDAD QUIZ
+  ──────────────────────────────────────────────── */
+  .slide-actividad {
+    background: linear-gradient(135deg, var(--azul) 0%, #1a3545 100%);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .slide-actividad .slide-header {
+    background: rgba(0,0,0,0.2);
+    border-bottom: 2px solid var(--amarillo);
+  }
+
+  .quiz-container {
+    padding: 24px 40px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .question-display {
+    background: rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 22px 28px;
+    margin-bottom: 18px;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+
+  .question-num {
+    font-size: 0.8rem;
+    color: var(--amarillo);
+    font-weight: 700;
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+  }
+
+  .question-text {
+    font-size: clamp(1rem, 2vw, 1.3rem);
+    font-weight: 700;
+    color: white;
+    line-height: 1.4;
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .option-btn {
+    background: rgba(255,255,255,0.1);
+    border: 2px solid rgba(255,255,255,0.2);
+    color: white;
+    padding: 14px 18px;
+    border-radius: 14px;
+    cursor: pointer;
+    text-align: left;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    transition: all 0.25s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .option-btn:hover { background: rgba(255,255,255,0.2); transform: translateY(-2px); }
+  .option-btn.correct { background: rgba(76,175,130,0.4); border-color: var(--verde); }
+  .option-btn.wrong { background: rgba(219,96,21,0.3); border-color: var(--naranja); }
+
+  .option-letter {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800;
+    font-size: 0.8rem;
+    flex-shrink: 0;
+  }
+
+  .quiz-progress {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    margin-top: 16px;
+  }
+
+  .q-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    transition: all 0.3s;
+  }
+
+  .q-dot.done { background: var(--verde); }
+  .q-dot.current { background: var(--amarillo); }
+
+  /* ────────────────────────────────────────────────
+     SLIDE – METACOGNICION  (rediseño interactivo)
+  ──────────────────────────────────────────────── */
+  .slide-meta {
+    background: linear-gradient(145deg, #1e3a4a 0%, #244b5a 60%, #1a2f3a 100%);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .slide-meta .slide-header {
+    background: rgba(0,0,0,0.25);
+    border-bottom: 3px solid var(--amarillo);
+  }
+
+  /* Barra de emoción */
+  .meta-emotion-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(6px,2vw,14px);
+    padding: 10px 24px 6px;
+    flex-wrap: wrap;
+  }
+
+  .meta-emotion-label {
+    color: rgba(255,255,255,0.7);
+    font-size: clamp(0.7rem,1.5vw,0.85rem);
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+
+  .emotion-btn {
+    background: rgba(255,255,255,0.1);
+    border: 2px solid rgba(255,255,255,0.15);
+    border-radius: 50px;
+    padding: 7px 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.25s;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  .emotion-btn:hover,
+  .emotion-btn:focus { outline: none; background: rgba(255,255,255,0.22); transform: scale(1.12); }
+
+  .emotion-btn.selected {
+    background: var(--amarillo);
+    border-color: var(--amarillo);
+    transform: scale(1.15);
+    box-shadow: 0 4px 16px rgba(247,190,0,0.4);
+  }
+
+  .emotion-btn .e-icon { font-size: clamp(1.2rem,3vw,1.6rem); line-height: 1; }
+  .emotion-btn .e-label {
+    font-size: clamp(0.65rem,1.3vw,0.78rem);
+    font-weight: 700;
+    color: white;
+    display: none;
+  }
+
+  .emotion-btn.selected .e-label { color: var(--azul); }
+
+  @media(min-width:500px){
+    .emotion-btn .e-label { display: inline; }
+  }
+
+  /* Divisor */
+  .meta-divider {
+    height: 1px;
+    background: rgba(255,255,255,0.1);
+    margin: 4px 24px 0;
+  }
+
+  /* Grid de tarjetas flip */
+  .meta-flip-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(10px,2vw,18px);
+    padding: clamp(10px,2vw,18px) clamp(16px,3vw,36px) clamp(10px,2vw,18px);
+    flex: 1;
+    min-height: 0;
+  }
+
+  @media(max-width:600px){
+    .meta-flip-grid {
+      grid-template-columns: 1fr;
+      grid-template-rows: repeat(3,1fr);
+      overflow-y: auto;
+    }
+  }
+
+  /* Perspectiva 3D */
+  .flip-wrapper {
+    perspective: 900px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    min-height: 0;
+  }
+
+  .flip-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 160px;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.4,0.2,0.2,1);
+    border-radius: 20px;
+  }
+
+  .flip-wrapper.flipped .flip-inner {
+    transform: rotateY(180deg);
+  }
+
+  /* Cara frontal */
+  .flip-front,
+  .flip-back {
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(12px,2vw,20px);
+    box-shadow: 0 6px 24px rgba(0,0,0,0.3);
+    overflow: hidden;
+  }
+
+  .flip-front {
+    background: rgba(255,255,255,0.08);
+    border: 2px solid rgba(255,255,255,0.14);
+    text-align: center;
+  }
+
+  .flip-front::after {
+    content: '👆 Toca para ver';
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.65rem;
+    color: rgba(255,255,255,0.4);
+    white-space: nowrap;
+    font-weight: 600;
+  }
+
+  .flip-front-icon {
+    font-size: clamp(2.2rem,4vw,3.2rem);
+    margin-bottom: 10px;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+  }
+
+  .flip-front-title {
+    font-family: 'Baloo 2', cursive;
+    font-size: clamp(0.85rem,1.8vw,1.15rem);
+    font-weight: 800;
+    color: white;
+    line-height: 1.25;
+  }
+
+  .flip-front-sub {
+    font-size: clamp(0.7rem,1.3vw,0.82rem);
+    color: rgba(255,255,255,0.55);
+    margin-top: 6px;
+    line-height: 1.3;
+  }
+
+  /* Color accent strip per card */
+  .flip-front::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    border-radius: 20px 20px 0 0;
+  }
+
+  .flip-wrapper:nth-child(1) .flip-front::before { background: #5ab4d6; }
+  .flip-wrapper:nth-child(2) .flip-front::before { background: #4caf82; }
+  .flip-wrapper:nth-child(3) .flip-front::before { background: var(--naranja); }
+
+  /* Cara trasera */
+  .flip-back {
+    transform: rotateY(180deg);
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: clamp(14px,2vw,22px) clamp(14px,2vw,22px) clamp(10px,2vw,18px);
+    overflow-y: auto;
+  }
+
+  .flip-wrapper:nth-child(1) .flip-back { background: linear-gradient(145deg, #1565c0, #0288d1); }
+  .flip-wrapper:nth-child(2) .flip-back { background: linear-gradient(145deg, #2e7d32, #388e3c); }
+  .flip-wrapper:nth-child(3) .flip-back { background: linear-gradient(145deg, #bf360c, #e64a19); }
+
+  .flip-back-title {
+    font-family: 'Baloo 2', cursive;
+    font-size: clamp(0.82rem,1.6vw,1rem);
+    font-weight: 800;
+    color: white;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid rgba(255,255,255,0.25);
+    width: 100%;
+  }
+
+  .flip-point {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 8px;
+    line-height: 1.35;
+  }
+
+  .flip-point-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.7);
+    flex-shrink: 0;
+    margin-top: 5px;
+  }
+
+  .flip-point-text {
+    font-size: clamp(0.72rem,1.4vw,0.86rem);
+    color: rgba(255,255,255,0.9);
+    font-weight: 600;
+  }
+
+  .flip-back-hint {
+    margin-top: auto;
+    padding-top: 8px;
+    font-size: 0.62rem;
+    color: rgba(255,255,255,0.4);
+    text-align: center;
+    width: 100%;
+  }
+
+  /* ────────────────────────────────────────────────
+     SLIDE – FINAL
+  ──────────────────────────────────────────────── */
+  .slide-final {
+    background: linear-gradient(135deg, var(--naranja) 0%, #b84e10 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .slide-final::before {
+    content: '⭐';
+    font-size: 15rem;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0.07;
+  }
+
+  .final-emoji { font-size: 4rem; margin-bottom: 16px; }
+
+  .final-title {
+    font-family: 'Baloo 2', cursive;
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 800;
+    color: white;
+    margin-bottom: 12px;
+  }
+
+  .final-sub {
+    color: rgba(255,255,255,0.85);
+    font-size: 1.1rem;
+    margin-bottom: 28px;
+    line-height: 1.5;
+    max-width: 520px;
+  }
+
+  .congrats-chips {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .congrats-chip {
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: white;
+    padding: 8px 18px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+
+  /* ── Tooltip ── */
+  .tooltip {
+    position: fixed;
+    background: var(--azul);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0;
+    transition: opacity 0.2s;
+    max-width: 200px;
+    text-align: center;
+  }
+
+  /* Responsive */
+  @media (max-width: 700px) {
+    .slides-wrapper { width: 98vw; height: 88vh; border-radius: 14px; }
+    .two-col { grid-template-columns: 1fr; }
+    .col-diagram { display: none; }
+    .col-info { padding: 20px; }
+    .vocab-grid { grid-template-columns: repeat(2,1fr); }
+    .pubertad-grid { grid-template-columns: 1fr; gap: 10px; }
+    .meta-grid { grid-template-columns: 1fr; }
+    .options-grid { grid-template-columns: 1fr; }
+    .slide-content, .quiz-container, .pubertad-grid { padding: 16px 20px; }
+    .slide-header { padding: 20px; }
+    .vocab-grid { padding: 16px 20px; }
+    .meta-grid { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="slides-wrapper">
+
+  <!-- ──────────── SLIDE 1: PORTADA ──────────── -->
+  <div class="slide slide-portada active" id="slide-0">
+    <div class="logo-badge">🏫 Colegio Escolaris · Ciencias Naturales</div>
+    <div class="icons-row">🔬🧬💡</div>
+    <div class="portada-titulo">
+      El Sistema Reproductor
+      <span>Humano</span>
+    </div>
+    <div class="portada-subtitulo">Conocemos cómo funciona nuestro cuerpo y los cambios de la pubertad</div>
+    <div class="grado-chip">
+      <div class="chip">📚 5to Grado</div>
+      <div class="chip">⏱ Plan Madurez</div>
+      <div class="chip">🧪 Ciencias</div>
+    </div>
+  </div>
+
+  <!-- ──────────── SLIDE 2: OBJETIVOS ──────────── -->
+  <div class="slide slide-objetivos" id="slide-1">
+    <div class="slide-header">
+      <div class="slide-label">🎯 Aprendizaje</div>
+      <div class="slide-title">¿Qué aprenderemos hoy?</div>
+    </div>
+    <div class="slide-content">
+      <div class="objetivo-card">
+        <div class="obj-icon">🔬</div>
+        <div class="obj-text">
+          <strong>Identificar los órganos reproductores</strong>
+          <p>Reconocer y nombrar los principales órganos del sistema reproductor femenino y masculino.</p>
+        </div>
+      </div>
+      <div class="objetivo-card">
+        <div class="obj-icon">⚙️</div>
+        <div class="obj-text">
+          <strong>Comprender su función</strong>
+          <p>Explicar para qué sirve cada órgano y cómo trabajan juntos en el cuerpo humano.</p>
+        </div>
+      </div>
+      <div class="objetivo-card">
+        <div class="obj-icon">🌱</div>
+        <div class="obj-text">
+          <strong>Reconocer los cambios de la pubertad</strong>
+          <p>Identificar los cambios físicos y emocionales que ocurren en niñas y niños durante la pubertad.</p>
+        </div>
+      </div>
+      <div class="objetivo-card">
+        <div class="obj-icon">💬</div>
+        <div class="obj-text">
+          <strong>Usar vocabulario científico</strong>
+          <p>Emplear correctamente los términos científicos al hablar del cuerpo humano con respeto.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ──────────── SLIDE 3: VOCABULARIO ──────────── -->
+  <div class="slide slide-vocab" id="slide-2">
+    <div class="slide-header">
+      <div class="slide-label">📖 Vocabulario Clave</div>
+      <div class="slide-title">Palabras importantes</div>
+    </div>
+    <div class="vocab-grid">
+      <div class="vocab-card">
+        <div class="vocab-emoji">🔬</div>
+        <div class="vocab-word">Reproducción</div>
+        <div class="vocab-def">Proceso por el cual los seres vivos crean nuevos seres de su misma especie.</div>
+      </div>
+      <div class="vocab-card">
+        <div class="vocab-emoji">🧬</div>
+        <div class="vocab-word">Órgano</div>
+        <div class="vocab-def">Parte del cuerpo que tiene una función específica. Ejemplo: el corazón, los pulmones.</div>
+      </div>
+      <div class="vocab-card">
+        <div class="vocab-emoji">🥚</div>
+        <div class="vocab-word">Óvulo</div>
+        <div class="vocab-def">Célula reproductora femenina producida en los ovarios.</div>
+      </div>
+      <div class="vocab-card">
+        <div class="vocab-emoji">🔵</div>
+        <div class="vocab-word">Espermatozoide</div>
+        <div class="vocab-def">Célula reproductora masculina producida en los testículos.</div>
+      </div>
+      <div class="vocab-card">
+        <div class="vocab-emoji">🌱</div>
+        <div class="vocab-word">Pubertad</div>
+        <div class="vocab-def">Etapa de cambios físicos y emocionales que transforma el cuerpo de niño/a a adulto/a.</div>
+      </div>
+      <div class="vocab-card">
+        <div class="vocab-emoji">🔗</div>
+        <div class="vocab-word">Fecundación</div>
+        <div class="vocab-def">Unión del óvulo y el espermatozoide para dar inicio a un nuevo ser.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ──────────── SLIDE 4: SISTEMA FEMENINO ──────────── -->
+  <div class="slide slide-femenino" id="slide-3">
+    <div class="slide-header">
+      <div class="slide-label">♀ Sistema Reproductor</div>
+      <div class="slide-title">Sistema Reproductor Femenino</div>
+    </div>
+    <div class="two-col">
+      <div class="col-diagram">
+        <div class="diagram-container">
+          <svg viewBox="0 0 280 280" width="100%" xmlns="http://www.w3.org/2000/svg">
+            <!-- Útero -->
+            <path d="M 140 90 C 100 90 80 110 80 135 C 80 160 100 175 120 180 L 120 210 C 120 215 130 218 140 218 C 150 218 160 215 160 210 L 160 180 C 180 175 200 160 200 135 C 200 110 180 90 140 90 Z"
+              fill="#f48fb1" stroke="#c2185b" stroke-width="2.5"/>
+            <!-- Trompa izquierda -->
+            <path d="M 80 120 C 60 115 45 100 35 90" fill="none" stroke="#e91e8c" stroke-width="3" stroke-linecap="round"/>
+            <!-- Trompa derecha -->
+            <path d="M 200 120 C 220 115 235 100 245 90" fill="none" stroke="#e91e8c" stroke-width="3" stroke-linecap="round"/>
+            <!-- Ovario izquierdo -->
+            <ellipse cx="30" cy="85" rx="18" ry="12" fill="#f06292" stroke="#c2185b" stroke-width="2"/>
+            <!-- Ovario derecho -->
+            <ellipse cx="250" cy="85" rx="18" ry="12" fill="#f06292" stroke="#c2185b" stroke-width="2"/>
+            <!-- Vagina -->
+            <rect x="133" y="218" width="14" height="35" rx="7" fill="#f48fb1" stroke="#c2185b" stroke-width="2"/>
+            <!-- Etiquetas -->
+            <text x="140" y="145" text-anchor="middle" font-family="Nunito" font-size="10" font-weight="700" fill="white">Útero</text>
+            <text x="30" y="72" text-anchor="middle" font-family="Nunito" font-size="9" font-weight="700" fill="#880e4f">Ovario</text>
+            <text x="250" y="72" text-anchor="middle" font-family="Nunito" font-size="9" font-weight="700" fill="#880e4f">Ovario</text>
+            <text x="62" y="108" text-anchor="middle" font-family="Nunito" font-size="8" fill="#880e4f">Trompa</text>
+            <text x="218" y="108" text-anchor="middle" font-family="Nunito" font-size="8" fill="#880e4f">Trompa</text>
+            <text x="140" y="265" text-anchor="middle" font-family="Nunito" font-size="9" font-weight="700" fill="#880e4f">Vagina</text>
+            <!-- Números -->
+            <circle cx="30" cy="85" r="7" fill="#c2185b"/>
+            <text x="30" y="89" text-anchor="middle" font-family="Nunito" font-size="8" font-weight="800" fill="white">1</text>
+            <circle cx="250" cy="85" r="7" fill="#c2185b"/>
+            <text x="250" y="89" text-anchor="middle" font-family="Nunito" font-size="8" font-weight="800" fill="white">1</text>
+            <circle cx="140" cy="130" r="7" fill="#c2185b"/>
+            <text x="140" y="134" text-anchor="middle" font-family="Nunito" font-size="8" font-weight="800" fill="white">2</text>
+            <circle cx="65" cy="106" r="7" fill="#c2185b"/>
+            <text x="65" y="110" text-anchor="middle" font-family="Nunito" font-size="8" font-weight="800" fill="white">3</text>
+            <circle cx="215" cy="106" r="7" fill="#c2185b"/>
+            <text x="215" y="110" text-anchor="middle" font-family="Nunito" font-size="8" font-weight="800" fill="white">3</text>
+            <circle cx="140" cy="235" r="7" fill="#c2185b"/>
+            <text x="140" y="239" text-anchor="middle" font-family="Nunito" font-size="8" font-weight="800" fill="white">4</text>
+          </svg>
+        </div>
+        <div style="font-size:0.75rem; color:#888; text-align:center; margin-top:6px;">
+          Vista esquemática frontal
+        </div>
+      </div>
+      <div class="col-info">
+        <div class="organ-info-card">
+          <div class="organ-number">1</div>
+          <div>
+            <div class="organ-name">Ovarios</div>
+            <div class="organ-desc">Producen los óvulos (células reproductoras) y hormonas como el estrógeno. Hay dos ovarios, uno a cada lado del útero.</div>
+          </div>
+        </div>
+        <div class="organ-info-card">
+          <div class="organ-number">2</div>
+          <div>
+            <div class="organ-name">Útero</div>
+            <div class="organ-desc">Órgano en forma de pera donde se desarrolla el bebé durante el embarazo. También llamado "matriz".</div>
+          </div>
+        </div>
+        <div class="organ-info-card">
+          <div class="organ-number">3</div>
+          <div>
+            <div class="organ-name">Trompas de Falopio</div>
+            <div class="organ-desc">Dos tubos que conectan los ovarios con el útero. Por aquí viaja el óvulo hacia el útero.</div>
+          </div>
+        </div>
+        <div class="organ-info-card">
+          <div class="organ-number">4</div>
+          <div>
+            <div class="organ-name">Vagina</div>
+            <div class="organ-desc">Canal que conecta el útero con el exterior del cuerpo. Es el canal por donde nace el bebé.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ──────────── SLIDE 5: SISTEMA MASCULINO ──────────── -->
+  <div class="slide slide-masculino" id="slide-4">
+    <div class="slide-header">
+      <div class="slide-label">♂ Sistema Reproductor</div>
+      <div class="slide-title">Sistema Reproductor Masculino</div>
+    </div>
+    <div class="two-col">
+      <div class="col-diagram">
+        <div class="diagram-container">
+          <svg viewBox="0 0 280 280" width="100%" xmlns="http://www.w3.org/2000/svg">
+            <!-- Vejiga (referencia) -->
+            <ellipse cx="140" cy="75" rx="38" ry="28" fill="#b3e5fc" stroke="#0288d1" stroke-width="2" opacity="0.6"/>
+            <text x="140" y="79" text-anchor="middle" font-family="Nunito" font-size="9" fill="#01579b" opacity="0.8">Vejiga</text>
+            <!-- Próstata -->
+            <ellipse cx="140" cy="115" rx="22" ry="14" fill="#81d4fa" stroke="#0288d1" stroke-width="2"/>
+            <!-- Uretra -->
+            <line x1="140" y1="129" x2="140" y2="175" stroke="#039be5" stroke-width="4" stroke-linecap="round"/>
+            <!-- Pene -->
+            <rect x="128" y="170" width="24" height="60" rx="12" fill="#90caf9" stroke="#1565c0" stroke-width="2"/>
+            <!-- Conductos deferentes -->
+            <path d="M 100 150 C 100 130 118 118 140 115" fill="none" stroke="#1565c0" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M 180 150 C 180 130 162 118 140 115" fill="none" stroke="#1565c0" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- Testículos -->
+            <ellipse cx="100" cy="165" rx="20" ry="16" fill="#64b5f6" stroke="#1565c0" stroke-width="2"/>
+            <ellipse cx="180" cy="165" rx="20" ry="16" fill="#64b5f6" stroke="#1565c0" stroke-width="2"/>
+            <!-- Epididimo -->
+            <path d="M 118 158 C 122 165 120 172 116 176" fill="none" stroke="#0d47a1" stroke-width="2" stroke-linecap="round"/>
+            <path d="M 162 158 C 158 165 160 172 164 176" fill="none" stroke="#0d47a1" stroke-width="2" stroke-linecap="round"/>
+
+            <!-- Etiquetas -->
+            <text x="140" y="119" text-anchor="middle" font-family="Nunito" font-size="8.5" font-weight="700" fill="white">Próstata</text>
+            <text x="100" y="168" text-anchor="middle" font-family="Nunito" font-size="9" font-weight="700" fill="white">Testículo</text>
+            <text x="180" y="168" text-anchor="middle" font-family="Nunito" font-size="9" font-weight="700" fill="white">Testículo</text>
+            <text x="140" y="208" text-anchor="middle" font-family="Nunito" font-size="9" font-weight="700" fill="#0d47a1">Pene</text>
+
+            <!-- Números -->
+            <circle cx="100" cy="155" r="7" fill="#1565c0"/>
+            <text x="100" y="159" text-anchor="middle" font-family="Nunito" font-size="8" font-weight="800" fill="white">1</text>
+            <circle cx="180" cy="155" r="7" fill="#1565c0"/>
+            <text x="180" y="159" text-anchor="middle" font-family="Nunito" font-size="8" font-weight="800" fill="white">1</text>
+            <circle cx="140" cy="105" r="7" fill="#1565c0"/>
+            <text x="140" y="109" text-anchor="middle" font-family="Nunito" font-size="8" font-weight="800" fill="white">2</text>
+            <circle cx="165" cy="142" r="7" fill="#1565c0"/>
+            <text x="165" y="146" text-anchor="middle" font-family="Nunito" font-size="8" font-weight="800" fill="white">3</text>
+            <circle cx="140" cy="210" r="7" fill="#1565c0"/>
+            <text x="140" y="214" text-anchor="middle" font-family="Nunito" font-size="8" font-weight="800" fill="white">4</text>
+          </svg>
+        </div>
+        <div style="font-size:0.75rem; color:#888; text-align:center; margin-top:6px;">Vista esquemática</div>
+      </div>
+      <div class="col-info">
+        <div class="organ-info-card masc">
+          <div class="organ-number masc">1</div>
+          <div>
+            <div class="organ-name">Testículos</div>
+            <div class="organ-desc">Producen los espermatozoides (células reproductoras) y la hormona testosterona. Hay dos testículos.</div>
+          </div>
+        </div>
+        <div class="organ-info-card masc">
+          <div class="organ-number masc">2</div>
+          <div>
+            <div class="organ-name">Próstata</div>
+            <div class="organ-desc">Glándula que produce un líquido que protege y nutre a los espermatozoides para su viaje.</div>
+          </div>
+        </div>
+        <div class="organ-info-card masc">
+          <div class="organ-number masc">3</div>
+          <div>
+            <div class="organ-name">Conductos deferentes</div>
+            <div class="organ-desc">Tubos que transportan los espermatozoides desde los testículos hasta el exterior del cuerpo.</div>
+          </div>
+        </div>
+        <div class="organ-info-card masc">
+          <div class="organ-number masc">4</div>
+          <div>
+            <div class="organ-name">Pene</div>
+            <div class="organ-desc">Órgano externo que permite la salida de la orina y de los espermatozoides fuera del cuerpo.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ──────────── SLIDE 6: PUBERTAD ──────────── -->
+  <div class="slide slide-pubertad" id="slide-5">
+    <div class="slide-header">
+      <div class="slide-label">🌱 Crecimiento y Cambios</div>
+      <div class="slide-title">La Pubertad: ¡Tu cuerpo está creciendo!</div>
+    </div>
+    <div class="pubertad-grid">
+      <div class="pubertad-col">
+        <div class="pubertad-col-title femenino">♀ En las niñas <span style="font-size:1.4rem">👧</span></div>
+        <div class="cambio-item"><div class="cambio-dot f"></div>Crecimiento de los senos</div>
+        <div class="cambio-item"><div class="cambio-dot f"></div>Ensanchamiento de las caderas</div>
+        <div class="cambio-item"><div class="cambio-dot f"></div>Aparición de vello en axilas y pubis</div>
+        <div class="cambio-item"><div class="cambio-dot f"></div>Inicio de la menstruación (período)</div>
+        <div class="cambio-item"><div class="cambio-dot f"></div>Aumento de estatura repentino</div>
+        <div class="cambio-item"><div class="cambio-dot f"></div>Cambios emocionales y de humor</div>
+        <div class="cambio-item"><div class="cambio-dot f"></div>La piel puede volverse más grasa</div>
+        <div class="cambio-item"><div class="cambio-dot f"></div>Desarrollo de olor corporal</div>
+      </div>
+      <div class="pubertad-col">
+        <div class="pubertad-col-title masculino">♂ En los niños <span style="font-size:1.4rem">👦</span></div>
+        <div class="cambio-item"><div class="cambio-dot m"></div>La voz se vuelve más grave</div>
+        <div class="cambio-item"><div class="cambio-dot m"></div>Crecimiento del pene y testículos</div>
+        <div class="cambio-item"><div class="cambio-dot m"></div>Aparición de vello facial y corporal</div>
+        <div class="cambio-item"><div class="cambio-dot m"></div>Hombros más anchos y músculos</div>
+        <div class="cambio-item"><div class="cambio-dot m"></div>Aumento de estatura repentino</div>
+        <div class="cambio-item"><div class="cambio-dot m"></div>Cambios emocionales y de humor</div>
+        <div class="cambio-item"><div class="cambio-dot m"></div>Piel grasa y posible acné</div>
+        <div class="cambio-item"><div class="cambio-dot m"></div>Mayor sudoración y olor corporal</div>
+      </div>
+    </div>
+    <div style="background: rgba(102,60,0,0.08); border-radius:12px; margin: 0 40px 16px; padding:12px 18px; display:flex; align-items:center; gap:10px;">
+      <span style="font-size:1.4rem">💛</span>
+      <span style="font-size:0.88rem; color:#5d4037; font-weight:600;">Recuerda: la pubertad es normal y ocurre en momentos diferentes para cada persona. ¡No hay una edad exacta! Si tienes dudas, habla con un adulto de confianza.</span>
+    </div>
+  </div>
+
+  <!-- ──────────── SLIDE 7: ACTIVIDAD ──────────── -->
+  <div class="slide slide-actividad" id="slide-6">
+    <div class="slide-header">
+      <div class="slide-label">🎮 Actividad</div>
+      <div class="slide-title">¡Pon a prueba lo que aprendiste!</div>
+    </div>
+    <div class="quiz-container" id="quiz-container">
+      <!-- Generado por JS -->
+    </div>
+  </div>
+
+  <!-- ──────────── SLIDE 8: METACOGNICIÓN ──────────── -->
+  <div class="slide slide-meta" id="slide-7">
+    <div class="slide-header" style="background:rgba(0,0,0,0.25); border-bottom:3px solid var(--amarillo);">
+      <div class="slide-label">🧠 Reflexión</div>
+      <div class="slide-title">Metacognición: ¿Cómo me fue?</div>
+    </div>
+
+    <!-- Barra de emoción -->
+    <div class="meta-emotion-bar">
+      <span class="meta-emotion-label">¿Cómo me sentí con esta lección?</span>
+      <button class="emotion-btn" onclick="selectEmotion(this)" title="Muy confundido/a">
+        <span class="e-icon">😕</span><span class="e-label">Confundido/a</span>
+      </button>
+      <button class="emotion-btn" onclick="selectEmotion(this)" title="Más o menos">
+        <span class="e-icon">😐</span><span class="e-label">Más o menos</span>
+      </button>
+      <button class="emotion-btn" onclick="selectEmotion(this)" title="Lo entendí">
+        <span class="e-icon">🙂</span><span class="e-label">Lo entendí</span>
+      </button>
+      <button class="emotion-btn" onclick="selectEmotion(this)" title="¡Muy bien!">
+        <span class="e-icon">😄</span><span class="e-label">¡Muy bien!</span>
+      </button>
+      <button class="emotion-btn" onclick="selectEmotion(this)" title="¡Excelente!">
+        <span class="e-icon">🤩</span><span class="e-label">¡Excelente!</span>
+      </button>
+    </div>
+    <div class="meta-divider"></div>
+
+    <!-- Tarjetas Flip -->
+    <div class="meta-flip-grid">
+
+      <!-- Tarjeta 1 -->
+      <div class="flip-wrapper" onclick="flipCard(this)" role="button" tabindex="0"
+           aria-label="¿Qué aprendí hoy? Toca para ver">
+        <div class="flip-inner">
+          <div class="flip-front">
+            <div class="flip-front-icon">🔍</div>
+            <div class="flip-front-title">¿Qué aprendí hoy?</div>
+            <div class="flip-front-sub">Piensa en los conceptos nuevos de esta lección</div>
+          </div>
+          <div class="flip-back">
+            <div class="flip-back-title">💡 Reflexiona sobre esto:</div>
+            <div class="flip-point">
+              <div class="flip-point-dot"></div>
+              <div class="flip-point-text">Nombra al menos 2 órganos del sistema reproductor que no conocías antes.</div>
+            </div>
+            <div class="flip-point">
+              <div class="flip-point-dot"></div>
+              <div class="flip-point-text">¿Qué diferencia hay entre los óvulos y los espermatozoides?</div>
+            </div>
+            <div class="flip-point">
+              <div class="flip-point-dot"></div>
+              <div class="flip-point-text">Menciona un cambio de la pubertad que ahora comprendes mejor.</div>
+            </div>
+            <div class="flip-point">
+              <div class="flip-point-dot"></div>
+              <div class="flip-point-text">¿Para qué sirve el útero? Explícalo con tus propias palabras.</div>
+            </div>
+            <div class="flip-back-hint">👆 Toca de nuevo para voltear</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjeta 2 -->
+      <div class="flip-wrapper" onclick="flipCard(this)" role="button" tabindex="0"
+           aria-label="¿Qué fue difícil? Toca para ver">
+        <div class="flip-inner">
+          <div class="flip-front">
+            <div class="flip-front-icon">🤔</div>
+            <div class="flip-front-title">¿Qué me costó trabajo?</div>
+            <div class="flip-front-sub">Identifica lo que aún puedes mejorar</div>
+          </div>
+          <div class="flip-back">
+            <div class="flip-back-title">🧩 Piensa honestamente:</div>
+            <div class="flip-point">
+              <div class="flip-point-dot"></div>
+              <div class="flip-point-text">¿Hay algún órgano cuyo nombre todavía se te olvida?</div>
+            </div>
+            <div class="flip-point">
+              <div class="flip-point-dot"></div>
+              <div class="flip-point-text">¿Fue difícil entender cómo funciona algún sistema? ¿Cuál?</div>
+            </div>
+            <div class="flip-point">
+              <div class="flip-point-dot"></div>
+              <div class="flip-point-text">¿Qué parte de la pubertad te generó más dudas o vergüenza?</div>
+            </div>
+            <div class="flip-point">
+              <div class="flip-point-dot"></div>
+              <div class="flip-point-text">¿Hay alguna palabra de vocabulario que no recuerdas bien?</div>
+            </div>
+            <div class="flip-back-hint">👆 Toca de nuevo para voltear</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjeta 3 -->
+      <div class="flip-wrapper" onclick="flipCard(this)" role="button" tabindex="0"
+           aria-label="¿Qué quiero saber más? Toca para ver">
+        <div class="flip-inner">
+          <div class="flip-front">
+            <div class="flip-front-icon">🚀</div>
+            <div class="flip-front-title">¿Qué más quiero saber?</div>
+            <div class="flip-front-sub">¡La curiosidad es el motor del aprendizaje!</div>
+          </div>
+          <div class="flip-back">
+            <div class="flip-back-title">❓ Preguntas para explorar:</div>
+            <div class="flip-point">
+              <div class="flip-point-dot"></div>
+              <div class="flip-point-text">¿Cómo crece un bebé dentro del útero semana a semana?</div>
+            </div>
+            <div class="flip-point">
+              <div class="flip-point-dot"></div>
+              <div class="flip-point-text">¿Por qué la pubertad ocurre antes en algunas personas que en otras?</div>
+            </div>
+            <div class="flip-point">
+              <div class="flip-point-dot"></div>
+              <div class="flip-point-text">¿Qué otras hormonas existen en el cuerpo y qué hacen?</div>
+            </div>
+            <div class="flip-point">
+              <div class="flip-point-dot"></div>
+              <div class="flip-point-text">¿Cómo cuido y respeto mi cuerpo durante los cambios de la pubertad?</div>
+            </div>
+            <div class="flip-back-hint">👆 Toca de nuevo para voltear</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ──────────── SLIDE 9: FINAL ──────────── -->
+  <div class="slide slide-final" id="slide-8">
+    <div class="final-emoji">🏆</div>
+    <div class="final-title">¡Excelente trabajo!</div>
+    <div class="final-sub">
+      Aprendiste sobre el sistema reproductor humano y los cambios de la pubertad.<br>
+      Recuerda: tu cuerpo es especial y maravilloso. 🌟
+    </div>
+    <div class="congrats-chips">
+      <div class="congrats-chip">✅ Órganos identificados</div>
+      <div class="congrats-chip">✅ Funciones aprendidas</div>
+      <div class="congrats-chip">✅ Pubertad comprendida</div>
+      <div class="congrats-chip">✅ Vocabulario dominado</div>
+    </div>
+    <div style="margin-top:24px; font-size:2.5rem;">🎉🔬🌱</div>
+  </div>
+
+</div>
+
+<!-- ── NAVIGATION ── -->
+<nav class="nav-bar">
+  <button class="nav-btn" id="btn-prev" onclick="changeSlide(-1)" disabled>‹</button>
+  <div class="dot-nav" id="dot-nav"></div>
+  <div class="slide-counter" id="counter">1 / 9</div>
+  <button class="nav-btn" id="btn-next" onclick="changeSlide(1)">›</button>
+</nav>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+const TOTAL = 9;
+let current = 0;
+
+// ── FLIP CARDS ──
+function flipCard(wrapper) {
+  wrapper.classList.toggle('flipped');
+}
+
+document.addEventListener('keydown', function(e) {
+  if ((e.key === 'Enter' || e.key === ' ') && document.activeElement && document.activeElement.classList.contains('flip-wrapper')) {
+    e.preventDefault();
+    flipCard(document.activeElement);
+  }
+});
+
+// ── EMOTION SELECTOR ──
+function selectEmotion(btn) {
+  document.querySelectorAll('.emotion-btn').forEach(function(b){ b.classList.remove('selected'); });
+  btn.classList.add('selected');
+}
+
+// ── QUIZ DATA ──
+const questions = [
+  {
+    q: "¿Qué órgano produce los óvulos en el sistema reproductor femenino?",
+    opts: ["El útero", "Los ovarios", "La vagina", "Las trompas de Falopio"],
+    correct: 1
+  },
+  {
+    q: "¿Cómo se llama el órgano donde se desarrolla el bebé?",
+    opts: ["Ovario", "Vagina", "Útero", "Trompa de Falopio"],
+    correct: 2
+  },
+  {
+    q: "¿Qué producen los testículos?",
+    opts: ["Óvulos", "Hormonas femeninas", "Espermatozoides", "Orina"],
+    correct: 2
+  },
+  {
+    q: "¿Qué se llama la etapa de cambios físicos de niño/a a adulto/a?",
+    opts: ["Madurez", "Pubertad", "Adolescencia tardía", "Crecimiento"],
+    correct: 1
+  },
+  {
+    q: "¿Cuál de estos cambios ocurre en los NIÑOS durante la pubertad?",
+    opts: ["Inicio de la menstruación", "Crecimiento de senos", "La voz se vuelve más grave", "Ensanchamiento de caderas"],
+    correct: 2
+  }
+];
+
+let qIndex = 0;
+let answered = false;
+let score = 0;
+let qAnswered = Array(questions.length).fill(false);
+
+function buildQuiz() {
+  const container = document.getElementById('quiz-container');
+  if (qIndex >= questions.length) {
+    container.innerHTML = `
+      <div style="text-align:center; color:white;">
+        <div style="font-size:4rem; margin-bottom:16px;">🎉</div>
+        <div style="font-family:'Baloo 2',cursive; font-size:2rem; font-weight:800; margin-bottom:10px;">
+          ${score} / ${questions.length} correctas
+        </div>
+        <div style="font-size:1.1rem; color:rgba(255,255,255,0.8); margin-bottom:20px;">
+          ${score === questions.length ? '¡Perfecto! ¡Eres un experto/a! 🌟' : score >= 3 ? '¡Muy bien! Sigue practicando 💪' : '¡Sigue estudiando! Tú puedes 🔬'}
+        </div>
+        <button onclick="resetQuiz()" style="background:var(--amarillo);color:var(--azul);border:none;padding:12px 28px;border-radius:14px;font-family:'Nunito',sans-serif;font-size:1rem;font-weight:800;cursor:pointer;">🔄 Intentar de nuevo</button>
+      </div>`;
+    return;
+  }
+
+  const q = questions[qIndex];
+  const letters = ['A', 'B', 'C', 'D'];
+
+  const dotsHtml = questions.map((_, i) => {
+    let cls = 'q-dot';
+    if (i < qIndex) cls += ' done';
+    else if (i === qIndex) cls += ' current';
+    return `<div class="${cls}"></div>`;
+  }).join('');
+
+  container.innerHTML = `
+    <div class="question-display">
+      <div class="question-num">PREGUNTA ${qIndex + 1} DE ${questions.length}</div>
+      <div class="question-text">${q.q}</div>
+    </div>
+    <div class="options-grid" id="opts">
+      ${q.opts.map((opt, i) => `
+        <button class="option-btn" onclick="selectAnswer(${i})" id="opt-${i}">
+          <div class="option-letter">${letters[i]}</div>
+          ${opt}
+        </button>`).join('')}
+    </div>
+    <div class="quiz-progress">${dotsHtml}</div>
+  `;
+}
+
+function selectAnswer(idx) {
+  if (answered) return;
+  answered = true;
+  const q = questions[qIndex];
+
+  document.querySelectorAll('.option-btn').forEach((btn, i) => {
+    btn.style.pointerEvents = 'none';
+    if (i === q.correct) btn.classList.add('correct');
+    else if (i === idx) btn.classList.add('wrong');
+  });
+
+  if (idx === q.correct) score++;
+
+  setTimeout(() => {
+    answered = false;
+    qIndex++;
+    buildQuiz();
+  }, 1200);
+}
+
+function resetQuiz() {
+  qIndex = 0;
+  score = 0;
+  answered = false;
+  buildQuiz();
+}
+
+// ── DOTS ──
+function buildDots() {
+  const nav = document.getElementById('dot-nav');
+  nav.innerHTML = '';
+  for (let i = 0; i < TOTAL; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === current ? ' active' : '');
+    d.onclick = () => goTo(i);
+    nav.appendChild(d);
+  }
+}
+
+function goTo(n) {
+  const slides = document.querySelectorAll('.slide');
+  slides[current].classList.remove('active');
+  slides[current].classList.add(n > current ? 'prev' : '');
+
+  if (n < current) {
+    slides[current].classList.remove('prev');
+  }
+
+  setTimeout(() => {
+    slides[current].classList.remove('prev');
+  }, 500);
+
+  current = n;
+  slides[current].classList.add('active');
+  slides[current].classList.remove('prev');
+
+  document.getElementById('btn-prev').disabled = current === 0;
+  document.getElementById('btn-next').disabled = current === TOTAL - 1;
+  document.getElementById('counter').textContent = `${current + 1} / ${TOTAL}`;
+  buildDots();
+
+  // Init quiz when reaching that slide
+  if (current === 6) buildQuiz();
+}
+
+function changeSlide(dir) {
+  const next = current + dir;
+  if (next < 0 || next >= TOTAL) return;
+
+  const slides = document.querySelectorAll('.slide');
+
+  if (dir === 1) {
+    slides[current].style.transform = 'translateX(-60px)';
+    slides[current].style.opacity = '0';
+  } else {
+    slides[current].style.transform = 'translateX(60px)';
+    slides[current].style.opacity = '0';
+  }
+  slides[current].style.transition = 'all 0.4s ease';
+  setTimeout(() => {
+    slides[current].classList.remove('active');
+    slides[current].style.transform = '';
+    slides[current].style.opacity = '';
+    slides[current].style.transition = '';
+    current = next;
+    slides[current].classList.add('active');
+    document.getElementById('btn-prev').disabled = current === 0;
+    document.getElementById('btn-next').disabled = current === TOTAL - 1;
+    document.getElementById('counter').textContent = `${current + 1} / ${TOTAL}`;
+    buildDots();
+    if (current === 6) buildQuiz();
+  }, 200);
+}
+
+// Keyboard navigation
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') changeSlide(1);
+  if (e.key === 'ArrowLeft') changeSlide(-1);
+});
+
+// Init
+buildDots();
+</script>
+</body>
+</html>
